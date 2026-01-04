@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>10BB STATS ARENA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.5); opacity: 0; }
+            20% { opacity: 1; transform: translateY(-100px) scale(1); }
+            80% { opacity: 1; }
+            100% { transform: translateY(-600px) scale(1.2); opacity: 0; }
+        }
+        .animate-float { animation: floatUp 4s ease-out forwards; }
+        .scale-102:hover { transform: scale(1.02); }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-green-900 via-green-800 to-black text-white font-sans overflow-x-hidden">
+
+    <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-br from-green-900 via-green-800 to-black">
+        <div class="bg-black/40 backdrop-blur-md p-8 rounded-2xl shadow-2xl max-w-md w-full border border-green-500/30">
+            <h1 class="text-4xl font-bold text-center mb-2 text-white">⚽ 10BB STATS ARENA ⚽</h1>
+            <p class="text-green-300 text-center mb-6">Class 10BB Football League</p>
+            <div class="space-y-4">
+                <input type="text" id="username-input" placeholder="Enter your name" class="w-full px-4 py-3 rounded-lg bg-white/10 border border-green-500/30 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500">
+                <button onclick="handleLogin('player')" class="w-full bg-gradient-to-r from-green-500 to-green-600 text-white py-3 rounded-lg font-semibold hover:from-green-600 hover:to-green-700 transition transform hover:scale-105 flex items-center justify-center gap-2">
+                    <i data-lucide="user"></i> Enter as Player/Viewer
+                </button>
+                <div class="relative"><div class="absolute inset-0 flex items-center"><div class="w-full border-t border-green-500/30"></div></div><div class="relative flex justify-center text-sm"><span class="px-2 bg-black/40 text-gray-400">or</span></div></div>
+                <input type="password" id="password-input" placeholder="President password" class="w-full px-4 py-3 rounded-lg bg-white/10 border border-green-500/30 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                <button onclick="handleLogin('president')" class="w-full bg-gradient-to-r from-yellow-500 to-yellow-600 text-black py-3 rounded-lg font-semibold hover:from-yellow-600 hover:to-yellow-700 transition transform hover:scale-105 flex items-center justify-center gap-2">
+                    <i data-lucide="lock"></i> Login as President
+                </button>
+            </div>
+            <div class="mt-8 pt-6 border-t border-green-500/30 text-center text-sm text-gray-400">
+                <p>Activity Incharge: <span class="text-green-400">Ahmed Omar</span></p>
+                <p>Class President: <span class="text-yellow-400">Yusuf Ghoneim (YMG)</span></p>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-content" class="hidden p-4 relative">
+        <div id="reaction-container" class="fixed inset-0 pointer-events-none z-50"></div>
+
+        <div class="max-w-6xl mx-auto">
+            <div class="bg-black/40 backdrop-blur-md rounded-2xl shadow-2xl border border-green-500/30 p-6 mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h1 class="text-3xl md:text-4xl font-bold text-white flex items-center gap-2">
+                            <span class="stat-bounce">⚽</span>10BB STATS ARENA<span class="stat-bounce">⚽</span>
+                        </h1>
+                        <p class="text-green-300">Class 10BB Football League</p>
+                        <p class="text-xs text-green-400 mt-1 flex items-center gap-1">
+                            <span class="inline-block w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                            Live - Syncing across all devices
+                        </p>
+                    </div>
+                    <div class="text-right">
+                        <p id="display-user" class="text-white flex items-center gap-2 justify-end"></p>
+                        <div id="president-controls" class="hidden">
+                            <button onclick="toggleViewers()" class="text-sm text-gray-400 hover:text-white flex items-center gap-1 mt-1">
+                                <i data-lucide="eye" id="viewer-icon" class="w-4 h-4"></i> Press M to toggle viewers
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div id="viewer-list-container" class="hidden bg-green-900/30 rounded-lg p-3 mb-4">
+                    <p class="text-green-300 text-sm font-semibold mb-2">👥 Online Viewers <span id="viewer-count"></span></p>
+                    <div id="viewer-badges" class="flex flex-wrap gap-2"></div>
+                </div>
+            </div>
+
+            <div id="admin-panel" class="hidden bg-black/40 backdrop-blur-md rounded-2xl shadow-2xl border border-green-500/30 p-6 mb-6">
+                <button onclick="toggleNewPlayerForm()" class="w-full bg-gradient-to-r from-green-500 to-green-600 text-white py-3 rounded-lg font-semibold flex items-center justify-center gap-2">
+                    <i data-lucide="plus"></i> <span id="add-btn-text">Add New Player</span>
+                </button>
+                <div id="new-player-form" class="hidden mt-4 grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <input type="text" id="new-name" placeholder="Name" class="col-span-2 px-3 py-2 rounded-lg bg-white/10 border border-green-500/30 text-white">
+                    <select id="new-pos" class="px-3 py-2 rounded-lg bg-white/10 border border-green-500/30 text-white">
+                        <option value="GK">GK</option><option value="DF">DF</option><option value="MF">MF</option><option value="FW" selected>FW</option>
+                    </select>
+                    <input type="number" id="new-goals" placeholder="Goals" class="px-3 py-2 rounded-lg bg-white/10 border border-green-500/30 text-white">
+                    <input type="number" id="new-assists" placeholder="Assists" class="px-3 py-2 rounded-lg bg-white/10 border border-green-500/30 text-white">
+                    <input type="number" id="new-yellow" placeholder="Yellow Cards" class="px-3 py-2 rounded-lg bg-white/10 border border-green-500/30 text-white">
+                    <input type="number" id="new-red" placeholder="Red Cards" class="px-3 py-2 rounded-lg bg-white/10 border border-green-500/30 text-white">
+                    <input type="number" id="new-clean" placeholder="Clean Sheets" class="px-3 py-2 rounded-lg bg-white/10 border border-green-500/30 text-white">
+                    <button onclick="addNewPlayer()" class="col-span-2 md:col-span-4 bg-gradient-to-r from-blue-500 to-blue-600 text-white py-2 rounded-lg font-semibold flex items-center justify-center gap-2">
+                        <i data-lucide="save"></i> Save Player
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-black/40 backdrop-blur-md rounded-2xl shadow-2xl border border-green-500/30 p-6">
+                <h2 class="text-2xl font-bold text-white mb-4 flex items-center gap-2"><i data-lucide="trophy" class="text-yellow-400"></i> Leaderboard</h2>
+                <div id="leaderboard-list" class="space-y-3">
+                    </div>
+            </div>
+
+            <div class="mt-6 text-center text-sm text-gray-400 bg-black/40 backdrop-blur-md rounded-lg p-4">
+                <p>Activity Incharge: <span class="text-green-400">Ahmed Omar</span></p>
+                <p>Class President: <span class="text-yellow-400">Yusuf Ghoneim (YMG)</span></p>
+            </div>
+        </div>
+
+        <div id="player-reaction-fab" class="hidden fixed bottom-6 right-6 z-40 flex flex-col items-end">
+            <div id="reaction-menu" class="hidden mb-3 bg-black/90 backdrop-blur-md rounded-2xl p-4 shadow-2xl border border-green-500/30 grid grid-cols-4 gap-3">
+                </div>
+            <button onclick="toggleReactionMenu()" class="bg-gradient-to-r from-purple-500 to-pink-500 text-white p-4 rounded-full shadow-2xl hover:scale-110 transition text-2xl" id="fab-icon">
+                😊
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- Constants & State ---
+        const PRESIDENT_PASSWORD = 'ymg2025';
+        const REACTIONS = [
+            { emoji: '🔥', label: 'Fire!' }, { emoji: '⚡', label: 'Amazing!' },
+            { emoji: '👏', label: 'Clap' }, { emoji: '💪', label: 'Strong!' },
+            { emoji: '🎯', label: 'Target!' }, { emoji: '⭐', label: 'Star!' },
+            { emoji: '🚀', label: 'Rocket!' }, { emoji: '💯', label: '100!' }
+        ];
+
+        let state = {
+            role: null,
+            username: '',
+            players: [],
+            viewers: [],
+            showViewers: true,
+            lastUpdateTime: 0,
+            viewerId: `viewer:${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
+        };
+
+        // Mocking window.storage logic using localStorage for HTML version
+        const storage = {
+            async get(key) { return { value: localStorage.getItem(key) }; },
+            async set(key, val) { localStorage.setItem(key, val); },
+            async list(prefix) { 
+                return { keys: Object.keys(localStorage).filter(k => k.startsWith(prefix)) }; 
+            },
+            async delete(key) { localStorage.removeItem(key); }
+        };
+
+        // --- Initialization ---
+        lucide.createIcons();
+        initReactionMenu();
+
+        // Sync intervals
+        setInterval(syncData, 1500);
+        setInterval(updatePresence, 4000);
+
+        function initReactionMenu() {
+            const menu = document.getElementById('reaction-menu');
+            REACTIONS.forEach(r => {
+                const btn = document.createElement('button');
+                btn.className = "flex flex-col items-center gap-1 p-3 hover:bg-white/10 rounded-xl transition transform hover:scale-110";
+                btn.innerHTML = `<span class="text-3xl">${r.emoji}</span><span class="text-xs text-gray-300">${r.label}</span>`;
+                btn.onclick = () => sendReaction(r.emoji);
+                menu.appendChild(btn);
+            });
+        }
+
+        // --- Core Functions ---
+        function handleLogin(role) {
+            const userIn = document.getElementById('username-input').value;
+            const passIn = document.getElementById('password-input').value;
+
+            if (role === 'president') {
+                if (passIn === PRESIDENT_PASSWORD) {
+                    state.role = 'president';
+                    state.username = 'Yusuf Ghoneim (YMG)';
+                } else { alert('Incorrect password!'); return; }
+            } else {
+                if (userIn.trim()) {
+                    state.role = 'player';
+                    state.username = userIn;
+                } else { alert('Please enter your name!'); return; }
+            }
+
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('main-content').classList.remove('hidden');
+            document.getElementById('display-user').innerHTML = `${state.username} ${state.role === 'president' ? '<span class="text-green-400">✓</span>' : ''}`;
+            
+            if (state.role === 'president') {
+                document.getElementById('admin-panel').classList.remove('hidden');
+                document.getElementById('president-controls').classList.remove('hidden');
+                document.getElementById('viewer-list-container').classList.remove('hidden');
+            } else {
+                document.getElementById('player-reaction-fab').classList.remove('hidden');
+            }
+            updatePresence();
+        }
+
+        async function syncData() {
+            // Sync Players
+            const res = await storage.get('players-data');
+            if (res.value) {
+                const data = JSON.parse(res.value);
+                if (data.timestamp > state.lastUpdateTime) {
+                    state.players = data.players;
+                    state.lastUpdateTime = data.timestamp;
+                    renderLeaderboard();
+                    triggerBounce();
+                }
+            }
+
+            // Sync Reactions
+            const reactRes = await storage.get('reactions-live');
+            if (reactRes.value) {
+                const activeReactions = JSON.parse(reactRes.value).filter(r => Date.now() - r.timestamp < 5000);
+                // Simple logic to show new ones only
+                activeReactions.forEach(r => {
+                    if (!document.getElementById(`react-${r.id}`)) createFloatingEmoji(r);
+                });
+            }
+
+            // Sync Viewers (President Only)
+            if (state.role === 'president') {
+                const list = await storage.list('viewer:');
+                const viewers = [];
+                for (let key of list.keys) {
+                    const vRes = await storage.get(key);
+                    if (vRes.value) {
+                        const v = JSON.parse(vRes.value);
+                        if (Date.now() - v.timestamp < 12000) viewers.push(v.name);
+                        else await storage.delete(key);
+                    }
+                }
+                state.viewers = viewers;
+                renderViewers();
+            }
+        }
+
+        async function updatePresence() {
+            if (!state.role) return;
+            await storage.set(state.viewerId, JSON.stringify({ 
+                name: state.username, 
+                role: state.role, 
+                timestamp: Date.now() 
+            }));
+        }
+
+        async function savePlayersToStorage(updatedList) {
+            const timestamp = Date.now();
+            await storage.set('players-data', JSON.stringify({ players: updatedList, timestamp }));
+            state.players = updatedList;
+            state.lastUpdateTime = timestamp;
+            renderLeaderboard();
+        }
+
+        // --- UI Logic ---
+        function renderLeaderboard() {
+            const list = document.getElementById('leaderboard-list');
+            list.innerHTML = '';
+            
+            const sorted = [...state.players].sort((a, b) => (b.goals - a.goals) || (b.assists - a.assists));
+            const medals = ['🥇', '🥈', '🥉'];
+
+            sorted.forEach((p, i) => {
+                const isTop3 = i < 3;
+                const posColors = { GK: 'from-yellow-400 to-yellow-600', DF: 'from-blue-400 to-blue-600', MF: 'from-green-400 to-green-600', FW: 'from-red-400 to-red-600' };
+                
+                const card = document.createElement('div');
+                card.className = `bg-gradient-to-r ${posColors[p.position] || 'from-gray-400 to-gray-600'} p-4 rounded-xl shadow-lg transition scale-102 ${isTop3 ? 'ring-2 ring-yellow-400 shadow-yellow-400/50' : ''}`;
+                
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl font-bold ${isTop3 ? 'animate-pulse' : ''}">${isTop3 ? medals[i] : `#${i+1}`}</span>
+                            <span class="text-xl font-bold">${p.name}</span>
+                            <span class="bg-black/30 px-3 py-1 rounded-full text-sm font-semibold">${p.position}</span>
+                        </div>
+                        ${state.role === 'president' ? `
+                            <div class="flex gap-2">
+                                <button onclick="deletePlayer('${p.id}')" class="bg-red-500 p-2 rounded-lg hover:bg-red-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            </div>
+                        ` : ''}
+                    </div>
+                    <div class="flex flex-wrap gap-3 text-white">
+                        <span class="bg-black/30 px-3 py-1 rounded-full">⚽ ${p.goals} Goals</span>
+                        <span class="bg-black/30 px-3 py-1 rounded-full">🎯 ${p.assists} Assists</span>
+                        <span class="bg-black/30 px-3 py-1 rounded-full">🟨 ${p.yellowCards}</span>
+                        <span class="bg-black/30 px-3 py-1 rounded-full">🟥 ${p.redCards}</span>
+                        ${p.position === 'GK' ? `<span class="bg-black/30 px-3 py-1 rounded-full">🧤 ${p.cleanSheets} Clean</span>` : ''}
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        async function addNewPlayer() {
+            const name = document.getElementById('new-name').value;
+            if (!name) return alert('Name required');
+            const p = {
+                id: Date.now().toString(),
+                name,
+                position: document.getElementById('new-pos').value,
+                goals: parseInt(document.getElementById('new-goals').value) || 0,
+                assists: parseInt(document.getElementById('new-assists').value) || 0,
+                yellowCards: parseInt(document.getElementById('new-yellow').value) || 0,
+                redCards: parseInt(document.getElementById('new-red').value) || 0,
+                cleanSheets: parseInt(document.getElementById('new-clean').value) || 0
+            };
+            await savePlayersToStorage([...state.players, p]);
+            toggleNewPlayerForm();
+        }
+
+        function deletePlayer(id) {
+            if (confirm('Delete player?')) {
+                savePlayersToStorage(state.players.filter(p => p.id !== id));
+            }
+        }
+
+        function sendReaction(emoji) {
+            const reaction = { id: Date.now() + Math.random(), emoji, username: state.username, timestamp: Date.now() };
+            storage.get('reactions-live').then(res => {
+                const current = res.value ? JSON.parse(res.value) : [];
+                storage.set('reactions-live', JSON.stringify([...current, reaction]));
+            });
+            toggleReactionMenu();
+        }
+
+        function createFloatingEmoji(r) {
+            const el = document.createElement('div');
+            el.id = `react-${r.id}`;
+            el.className = "fixed pointer-events-none z-50 animate-float";
+            el.style.left = `${Math.random() * 80 + 10}%`;
+            el.style.bottom = "-50px";
+            el.innerHTML = `<div class="text-5xl mb-2">${r.emoji}</div><div class="bg-black/70 text-white px-3 py-1 rounded-full text-xs whitespace-nowrap">${r.username}</div>`;
+            document.getElementById('reaction-container').appendChild(el);
+            setTimeout(() => el.remove(), 4000);
+        }
+
+        function toggleViewers() {
+            state.showViewers = !state.showViewers;
+            document.getElementById('viewer-list-container').classList.toggle('hidden', !state.showViewers);
+        }
+
+        function renderViewers() {
+            document.getElementById('viewer-count').innerText = state.viewers.length > 0 ? `(${state.viewers.length})` : '';
+            const container = document.getElementById('viewer-badges');
+            container.innerHTML = state.viewers.length > 0 ? 
+                state.viewers.map(v => `<span class="bg-green-700/50 text-white px-3 py-1 rounded-full text-sm flex items-center gap-1"><span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>${v}</span>`).join('') 
+                : '<p class="text-gray-400 text-sm">No viewers online yet</p>';
+        }
+
+        function toggleNewPlayerForm() {
+            const form = document.getElementById('new-player-form');
+            form.classList.toggle('hidden');
+            document.getElementById('add-btn-text').innerText = form.classList.contains('hidden') ? 'Add New Player' : 'Cancel';
+        }
+
+        function toggleReactionMenu() {
+            const menu = document.getElementById('reaction-menu');
+            menu.classList.toggle('hidden');
+            document.getElementById('fab-icon').innerText = menu.classList.contains('hidden') ? '😊' : '✕';
+        }
+
+        function triggerBounce() {
+            document.querySelectorAll('.stat-bounce').forEach(el => {
+                el.classList.add('animate-bounce');
+                setTimeout(() => el.classList.remove('animate-bounce'), 500);
+            });
+        }
+
+        window.addEventListener('keypress', (e) => {
+            if ((e.key === 'm' || e.key === 'M') && state.role === 'president') toggleViewers();
+        });
+
+    </script>
+</body>
+</html>
